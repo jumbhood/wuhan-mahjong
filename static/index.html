@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>武汉麻将 - 在线房间</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+      :root {
+        --glow: rgba(255, 106, 61, 0.35);
+      }
+      body {
+        background: radial-gradient(1200px 600px at 10% 0%, #1b2430, #0c0f14);
+      }
+      body.light {
+        color: #0f172a;
+        background: radial-gradient(1200px 600px at 10% 0%, #f8fafc, #e2e8f0);
+      }
+      body.light .bg-slate-900\/60,
+      body.light .bg-slate-950\/40,
+      body.light .bg-slate-950\/50,
+      body.light .bg-slate-900\/30,
+      body.light .bg-slate-950\/60,
+      body.light .bg-slate-950\/70 {
+        background-color: rgba(248, 250, 252, 0.9) !important;
+      }
+      body.light .notice-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+      }
+      body.light .border-slate-800\/60,
+      body.light .border-slate-800,
+      body.light .border-slate-700 {
+        border-color: #cbd5e1 !important;
+      }
+      body.light .text-slate-100 {
+        color: #0f172a !important;
+      }
+      body.light .text-slate-400,
+      body.light .text-slate-500,
+      body.light .text-slate-300,
+      body.light .text-slate-200 {
+        color: #475569 !important;
+      }
+      body.light .bg-slate-900\/60 .text-orange-400 {
+        color: #c2410c !important;
+      }
+      body.light .tab-btn {
+        background: rgba(241, 245, 249, 0.9);
+        border-color: #cbd5e1;
+        color: #0f172a;
+      }
+      body.light .tab-btn.active {
+        background: rgba(249, 115, 22, 0.12);
+        border-color: rgba(249, 115, 22, 0.5);
+        color: #c2410c;
+      }
+      body.light .discard-drop {
+        border-color: #cbd5e1 !important;
+      }
+      .tile-card {
+        width: 44px;
+        height: 60px;
+        border-radius: 8px;
+        border: 1px solid #2a3847;
+        background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+        user-select: none;
+        position: relative;
+        overflow: hidden;
+      }
+      .tile-mini {
+        width: 26px;
+        height: 36px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid #2a3847;
+        background: #f8fafc;
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tile-img {
+        width: 44px;
+        height: 60px;
+        border-radius: 8px;
+        border: 1px solid #2a3847;
+        background: #f8fafc;
+        object-fit: contain;
+      }
+      .tile-mini-img {
+        width: 26px;
+        height: 36px;
+        border-radius: 6px;
+        border: 1px solid #2a3847;
+        background: #f8fafc;
+        object-fit: contain;
+      }
+      .tile-wan { color: #b91c1c; }
+      .tile-tiao { color: #15803d; }
+      .tile-tong { color: #1d4ed8; }
+      .tile-honor { color: #7c2d12; }
+      .tile-laizi { border-color: #a855f7; }
+      .tile-pizi { border-color: #f59e0b; }
+      .tile-placeholder {
+        width: 44px;
+        height: 60px;
+        border-radius: 8px;
+        border: 2px dashed rgba(255,255,255,0.25);
+        background: rgba(255,255,255,0.08);
+      }
+      .seat-thinking {
+        border-color: #ff6a3d !important;
+        box-shadow: 0 0 16px rgba(255, 106, 61, 0.35);
+        animation: seatPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes seatPulse {
+        0% { box-shadow: 0 0 10px rgba(255,106,61,0.25); }
+        50% { box-shadow: 0 0 22px rgba(255,106,61,0.6); }
+        100% { box-shadow: 0 0 10px rgba(255,106,61,0.25); }
+      }
+      .tile-card.drawn,
+      .tile-img.drawn {
+        border-color: #ff6a3d;
+        box-shadow: 0 0 10px var(--glow);
+        animation: pulse 0.9s ease-in-out infinite;
+      }
+      .tile-card.selected,
+      .tile-img.selected {
+        border-color: #ef4444;
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+      }
+      .tile-card.dim {
+        opacity: 0.35;
+        filter: grayscale(0.6);
+      }
+      .tile-card.hl {
+        border-color: #22c55e;
+        box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+      }
+      @keyframes pulse {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-2px); }
+        100% { transform: translateY(0); }
+      }
+      .tile-img.dragging,
+      .tile-card.dragging {
+        opacity: 0.5;
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+      }
+      .tile-img.drop-target,
+      .tile-card.drop-target {
+        outline: 2px dashed #ff6a3d;
+        outline-offset: 2px;
+      }
+      .discard-drop.active {
+        border-color: #ff6a3d !important;
+        box-shadow: 0 0 12px var(--glow);
+      }
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        background: #151d27;
+        border: 1px solid #2a3847;
+        padding: 12px 16px;
+        border-radius: 12px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        color: #e8edf4;
+        z-index: 50;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .hand-blur {
+        filter: blur(6px);
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .lobby-shell {
+        background: radial-gradient(900px 500px at 20% 0%, rgba(255, 128, 64, 0.08), rgba(12, 15, 20, 0.2));
+      }
+      .tab-btn {
+        border: 1px solid #1f2a37;
+        background: rgba(15, 23, 42, 0.7);
+      }
+      .tab-btn.active {
+        background: rgba(249, 115, 22, 0.15);
+        border-color: rgba(249, 115, 22, 0.6);
+        color: #fdba74;
+      }
+      button,
+      .tab-btn,
+      .icon-btn {
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+      button:hover,
+      .tab-btn:hover,
+      .icon-btn:hover {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05), 0 8px 20px rgba(0, 0, 0, 0.2);
+        transform: translateY(-1px);
+      }
+      button:active,
+      .tab-btn:active,
+      .icon-btn:active {
+        transform: translateY(0) scale(0.98);
+      }
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .theme-switch {
+        position: relative;
+        display: inline-block;
+        width: 40px;
+        height: 22px;
+      }
+      .theme-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .theme-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid #334155;
+        transition: 0.2s;
+        border-radius: 999px;
+      }
+      .theme-slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 2px;
+        top: 2px;
+        background: #f8fafc;
+        transition: 0.2s;
+        border-radius: 999px;
+      }
+      .theme-switch input:checked + .theme-slider {
+        background: rgba(30, 41, 59, 0.9);
+        border-color: #64748b;
+      }
+      .theme-switch input:checked + .theme-slider:before {
+        transform: translateX(18px);
+        background: #f97316;
+      }
+      .fireworks {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .firework {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #fb923c;
+        opacity: 0;
+        animation: boom 1.2s ease-out infinite;
+      }
+      .firework:nth-child(2) { left: 20%; top: 30%; animation-delay: 0.2s; background: #60a5fa; }
+      .firework:nth-child(3) { left: 70%; top: 25%; animation-delay: 0.4s; background: #34d399; }
+      .firework:nth-child(4) { left: 40%; top: 60%; animation-delay: 0.6s; background: #f472b6; }
+      .firework:nth-child(5) { left: 80%; top: 70%; animation-delay: 0.8s; background: #facc15; }
+      @keyframes boom {
+        0% { transform: scale(0.2); opacity: 0; }
+        30% { opacity: 1; }
+        100% { transform: scale(6); opacity: 0; }
+      }
+    </style>
+  </head>
+  <body class="text-slate-100">
+    <header class="px-6 py-4 border-b border-slate-800/60 bg-slate-950/40 backdrop-blur">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <h1 class="text-xl font-semibold tracking-wide" data-i18n="app.title">武汉麻将</h1>
+        <div class="flex items-center gap-3">
+          <select id="lang-select" class="rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5 text-xs">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+          </select>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-slate-400">Light</span>
+            <label class="theme-switch">
+              <input id="theme-switch" type="checkbox" />
+              <span class="theme-slider"></span>
+            </label>
+            <span class="text-[10px] text-slate-400">Dark</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-6">
+      <div id="lobby-view" class="lobby-shell rounded-3xl border border-slate-800/70 bg-slate-900/30 p-5 shadow-2xl">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Lobby</div>
+            <div class="text-2xl font-semibold tracking-wide" data-i18n="lobby.title">大厅</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="open-create" class="tab-btn rounded-xl px-4 py-2 text-sm h-[44px] flex items-center" data-i18n="create.tab">创建房间</button>
+            <button id="open-search" class="icon-btn rounded-xl border border-slate-700 bg-slate-950/50 text-slate-200" title="搜索房间">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+              </svg>
+            </button>
+            <button id="refresh-btn" class="icon-btn rounded-xl border border-slate-700 bg-slate-950/50 text-slate-200" title="刷新大厅">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0114.13-3.36L23 10"></path>
+                <path d="M20.49 15a9 9 0 01-14.13 3.36L1 14"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="panel-lobby" class="mt-5 grid gap-4 lg:grid-cols-2">
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/60 p-5 shadow-2xl">
+            <h2 class="text-lg font-semibold" data-i18n="lobby.rooms">大厅房间</h2>
+            <div id="lobby-list" class="text-sm text-slate-400 mt-3" data-i18n="lobby.loading">加载中…</div>
+          </div>
+          <div class="notice-card rounded-2xl bg-gradient-to-br from-slate-900/70 to-slate-950/70 border border-slate-800/60 p-5 shadow-2xl">
+            <h2 id="tips-title" class="text-lg font-semibold" data-i18n="lobby.tips">快速提示</h2>
+            <p id="tips-text" class="text-sm text-slate-400 mt-2" data-i18n="lobby.tips_text">点击房间即可加入。手机端可以用右上角放大镜搜索房间号。</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="room-panel" class="hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400" data-i18n="room.label">房间</div>
+            <div id="room-meta" class="text-lg font-semibold">房间号</div>
+          </div>
+          <button id="leave-btn" class="rounded-xl border border-slate-700 px-3 py-2 text-sm" data-i18n="room.leave">退出房间</button>
+        </div>
+
+        <div class="mt-3 rounded-2xl bg-slate-900/60 border border-slate-800/60 px-4 py-2 shadow-2xl">
+          <div class="flex items-center gap-2 text-sm">
+            <span class="text-slate-400" data-i18n="room.tip">提示</span>
+            <span id="last-action" class="font-medium">提示</span>
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-4 lg:grid-cols-1">
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/60 p-4 shadow-2xl">
+            <div class="text-sm text-slate-400">牌桌</div>
+            <div class="mt-3 grid grid-cols-3 gap-3 items-center">
+              <div></div>
+              <div id="seat-north" class="rounded-xl bg-slate-950/40 border border-slate-800 px-3 py-2 text-sm"></div>
+              <div></div>
+
+              <div id="seat-west" class="rounded-xl bg-slate-950/40 border border-slate-800 px-3 py-2 text-sm"></div>
+              <div class="rounded-xl bg-slate-950/40 border border-slate-800 p-3">
+                <div class="text-xs text-slate-400">弃牌堆</div>
+                <div id="discards" class="discard-drop mt-2 min-h-[80px] rounded-lg border-2 border-dashed border-slate-800 p-2 flex flex-wrap gap-1"></div>
+              </div>
+              <div id="seat-east" class="rounded-xl bg-slate-950/40 border border-slate-800 px-3 py-2 text-sm"></div>
+
+              <div></div>
+              <div id="seat-south" class="rounded-xl bg-slate-950/40 border border-orange-500 px-3 py-2 text-sm"></div>
+              <div></div>
+            </div>
+            <div id="hand-panel" class="mt-4 rounded-xl bg-slate-950/40 border border-slate-800 p-3 relative">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-slate-400" data-i18n="hand.title">你的手牌</div>
+                  <div id="melds" class="text-xs text-slate-500 mt-1">无副露</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 rounded-xl bg-slate-950/50 border border-slate-800 px-3 py-2">
+                    <div class="text-xs text-slate-400" data-i18n="room.pizi">皮子</div>
+                    <div id="pizi-pill" class="tile-mini"></div>
+                  </div>
+                  <div class="flex items-center gap-2 rounded-xl bg-slate-950/50 border border-slate-800 px-3 py-2">
+                    <div class="text-xs text-slate-400" data-i18n="room.laizi">赖子</div>
+                    <div id="laizi-pill" class="tile-mini"></div>
+                  </div>
+                </div>
+              </div>
+              <div id="hand-wrap" class="mt-2 min-h-[80px]">
+                <div id="hand" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div class="mt-3">
+                <button id="selected-gang-btn" class="ml-2 rounded-lg border border-orange-500 text-orange-300 px-3 py-2 text-sm hidden">暗杠</button>
+              </div>
+              <div id="hu-checks" class="mt-4"></div>
+              <div id="fan-detail" class="mt-4"></div>
+              <div id="ready-overlay" class="absolute inset-0 rounded-xl flex flex-col items-center justify-center z-10" style="backdrop-filter: blur(6px); background: rgba(12,15,20,0.55);">
+                <div class="text-slate-400 text-sm mb-4">进入房间后请点击准备开始游戏</div>
+                <button id="ready-btn" class="rounded-xl bg-orange-500 text-slate-950 px-8 py-3 text-base font-semibold shadow-lg" style="box-shadow: 0 0 24px rgba(249,115,22,0.35);">准备</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" class="toast"></div>
+    <div id="search-modal" class="fixed inset-0 hidden items-center justify-center bg-black/70 z-50">
+      <div class="absolute inset-0"></div>
+      <div class="relative w-[360px] rounded-2xl bg-slate-900/90 border border-slate-700 p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-lg font-semibold">搜索房间</div>
+          <button id="close-search" class="text-slate-400 hover:text-slate-200">关闭</button>
+        </div>
+        <label class="block text-sm text-slate-400">房间号</label>
+        <input id="join-room" class="w-full mt-1 rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2" placeholder="6位数字" />
+        <label class="block mt-3 text-sm text-slate-400">你的昵称</label>
+        <input id="join-name" class="w-full mt-1 rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2" placeholder="比如：小武" />
+        <button id="join-btn" class="mt-4 w-full rounded-xl bg-slate-200 text-slate-900 font-semibold py-2">加入</button>
+      </div>
+    </div>
+    <div id="create-modal" class="fixed inset-0 hidden items-center justify-center bg-black/70 z-50">
+      <div class="absolute inset-0"></div>
+      <div class="relative w-[360px] rounded-2xl bg-slate-900/90 border border-slate-700 p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-lg font-semibold" data-i18n="create.title">创建房间</div>
+          <button id="close-create" class="text-slate-400 hover:text-slate-200">关闭</button>
+        </div>
+        <label class="block text-sm text-slate-400" data-i18n="create.name">你的昵称</label>
+        <input id="create-name" class="w-full mt-1 rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2" placeholder="比如：阿泽" />
+        <button id="create-btn" class="mt-4 w-full rounded-xl bg-orange-500 text-slate-950 font-semibold py-2" data-i18n="create.enter">创建并进入</button>
+        <p class="text-xs text-slate-400 mt-2" id="create-result"></p>
+      </div>
+    </div>
+    <div id="claim-modal" class="fixed inset-0 hidden items-center justify-center bg-black/70 z-50">
+      <div class="absolute inset-0"></div>
+      <div class="relative w-[360px] rounded-2xl bg-slate-900/90 border border-slate-700 p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-lg font-semibold">轮到你决策</div>
+          <div class="text-xs text-slate-400">请尽快选择</div>
+        </div>
+        <div id="claim-modal-body" class="text-sm text-slate-300 mb-4"></div>
+        <div id="claim-modal-actions" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+    <div id="win-modal" class="fixed inset-0 hidden items-center justify-center bg-black/70 z-50">
+      <div class="fireworks">
+        <span class="firework" style="left:10%;top:20%"></span>
+        <span class="firework" style="left:55%;top:15%"></span>
+        <span class="firework"></span>
+        <span class="firework"></span>
+        <span class="firework"></span>
+      </div>
+      <div class="relative w-[420px] rounded-2xl bg-slate-900/90 border border-slate-700 p-6 shadow-2xl">
+        <div class="text-xl font-semibold mb-2">本局结束</div>
+        <div id="win-summary" class="text-sm text-slate-300 mb-4"></div>
+        <div class="flex gap-2">
+          <button id="next-round-btn" class="rounded-xl bg-orange-500 text-slate-950 px-4 py-2 text-sm font-semibold">准备下一局</button>
+          <button id="leave-after-win" class="rounded-xl border border-slate-700 px-4 py-2 text-sm">离开房间</button>
+        </div>
+      </div>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
